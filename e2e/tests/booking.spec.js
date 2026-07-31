@@ -28,6 +28,19 @@ async function clearDate(request, date) {
   }
 }
 
+async function selectDate(page, dateStr) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const title = page.locator('.calendar-title');
+  const next = page.locator('.calendar-nav[aria-label="Next month"]');
+  for (let i = 0; i < 24; i += 1) {
+    const cy = Number(await title.getAttribute('data-year'));
+    const cm = Number(await title.getAttribute('data-month'));
+    if (cy === y && cm === m - 1) break;
+    await next.click();
+  }
+  await page.locator(`.calendar-day[data-date="${dateStr}"]`).click();
+}
+
 async function bookFirstFreeSlot(request, date, eventTypeId = EVENT_TYPE_ID, name = 'Test User', email = 'test@example.com') {
   const res = await request.get(`/api/owners/${OWNER_ID}/free-slots?date=${date}&eventTypeId=${eventTypeId}`);
   const free = await res.json();
@@ -46,7 +59,7 @@ test('loads event types and shows free slots', async ({ page }) => {
   await expect(select).toHaveValue(EVENT_TYPE_ID);
   await expect(select).toHaveText(/Quick Chat/);
 
-  await page.locator('input[type=date]').fill(nextWeekday(1));
+  await selectDate(page, nextWeekday(1));
   await expect(page.locator('.slot-btn').first()).toBeVisible();
 });
 
@@ -55,7 +68,7 @@ test('books a slot from the UI', async ({ page, request }) => {
   await clearDate(request, date);
 
   await page.goto('/');
-  await page.locator('input[type=date]').fill(date);
+  await selectDate(page, date);
 
   const slots = page.locator('.slot-btn');
   await expect(slots.first()).toBeVisible();
@@ -78,7 +91,7 @@ test('cancels a booking and frees the slot', async ({ page, request }) => {
   const slot = await bookFirstFreeSlot(request, date);
 
   await page.goto('/');
-  await page.locator('input[type=date]').fill(date);
+  await selectDate(page, date);
   await expect(page.locator('.badge.confirmed')).toHaveCount(1);
 
   const startLabel = slot.startTime.slice(11, 16);
@@ -97,7 +110,7 @@ test('switches event type and updates free slots', async ({ page, request }) => 
   await clearDate(request, date);
 
   await page.goto('/');
-  await page.locator('input[type=date]').fill(date);
+  await selectDate(page, date);
 
   const slots = page.locator('.slot-btn');
   await expect(slots.first()).toBeVisible();
@@ -114,7 +127,7 @@ test('shows no slots on a non-working day', async ({ page }) => {
   const date = nextWeekday(0);
 
   await page.goto('/');
-  await page.locator('input[type=date]').fill(date);
+  await selectDate(page, date);
 
   await expect(page.locator('.slot-btn')).toHaveCount(0);
   await expect(page.getByText('No free slots available')).toBeVisible();
@@ -131,8 +144,8 @@ test('double booking shows conflict error', async ({ browser, request }) => {
 
   await page1.goto('/');
   await page2.goto('/');
-  await page1.locator('input[type=date]').fill(date);
-  await page2.locator('input[type=date]').fill(date);
+  await selectDate(page1, date);
+  await selectDate(page2, date);
   await expect(page1.locator('.slot-btn').first()).toBeVisible();
   await expect(page2.locator('.slot-btn').first()).toBeVisible();
 

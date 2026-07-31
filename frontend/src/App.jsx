@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import EventTypeSelector from './components/EventTypeSelector';
-import DatePicker from './components/DatePicker';
+import Calendar from './components/Calendar';
 import FreeSlots from './components/FreeSlots';
 import BookingForm from './components/BookingForm';
 import BookingsList from './components/BookingsList';
@@ -83,7 +83,6 @@ export default function App() {
             value={eventTypeId}
             onChange={setEventTypeId}
           />
-          <DatePicker value={date} onChange={setDate} />
           <button onClick={loadData} className="btn btn-primary">Refresh</button>
         </div>
 
@@ -97,6 +96,9 @@ export default function App() {
         )}
 
         <div className="columns">
+          <div className="column-card">
+            <Calendar value={date} onChange={setDate} />
+          </div>
           <div className="column-card">
             <FreeSlots slots={freeSlots} onBook={setSelectedSlot} loading={loadingFree} />
           </div>
