@@ -2,7 +2,7 @@ name: coverage
 
 on:
   schedule:
-    - cron: '0 17 * * 5'
+    - cron: '20 15 * * 5'
 
   workflow_dispatch:
 
