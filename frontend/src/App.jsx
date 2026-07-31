@@ -83,7 +83,6 @@ export default function App() {
             value={eventTypeId}
             onChange={setEventTypeId}
           />
-          <DatePicker value={date} onChange={setDate} />
           <button onClick={loadData} className="btn btn-primary">Refresh</button>
         </div>
 
@@ -97,6 +96,10 @@ export default function App() {
         )}
 
         <div className="columns">
+          <div className="column-card">
+            <h3>Calendar</h3>
+            <DatePicker value={date} onChange={setDate} />
+          </div>
           <div className="column-card">
             <FreeSlots slots={freeSlots} onBook={setSelectedSlot} loading={loadingFree} />
           </div>
